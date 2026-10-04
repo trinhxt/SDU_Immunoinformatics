@@ -115,28 +115,42 @@ generate_unified_alluvial_svg <- function(selected_dis = "", df_micro = NULL, W 
   # Cohort Data Baseline (Order by Category, then by Cassettes)
   cat_order <- c("Infectious Diseases", "Allergy & Airways", "Autoimmune & Neuro", "Hematology & Tumors")
   cohort_data <- data.frame(
-    Disease = c("COVID-19", "HIV", "CMV-EBV", "Allergy-NoSIT", "SLE", "Ebola", 
-                "Tonsillitis", "Celiac-Disease", "MS", "OSA", "Tonsillitis-OSA", 
-                "Asthma", "AL-Amyloidosis", "MuSK-MG", "EBV", "HCV", "AChR-MG", 
-                "POEMS", "CMV", "Allergy-SIT", "Dengue", "Allergic-Rhinitis-In", 
-                "CLL", "Allergic-Rhinitis-Out", "NDFI"),
-    Category = c("Infectious Diseases", "Infectious Diseases", "Infectious Diseases", 
-                 "Allergy & Airways", "Autoimmune & Neuro", "Infectious Diseases", 
-                 "Allergy & Airways", "Autoimmune & Neuro", "Autoimmune & Neuro", 
-                 "Allergy & Airways", "Allergy & Airways", "Allergy & Airways", 
-                 "Hematology & Tumors", "Autoimmune & Neuro", "Infectious Diseases", 
-                 "Infectious Diseases", "Autoimmune & Neuro", "Hematology & Tumors", 
-                 "Infectious Diseases", "Allergy & Airways", "Infectious Diseases", 
-                 "Allergy & Airways", "Hematology & Tumors", "Allergy & Airways", 
-                 "Infectious Diseases"),
-    Cassettes = c(21660594, 17600440, 4902218, 4029662, 2542357, 2487848, 
-                  2395769, 2320911, 2109543, 1347586, 1277457, 521877, 
-                  455763, 365541, 340276, 279566, 263982, 228038, 174440, 
-                  142322, 74481, 6611, 4490, 3903, 1877),
-    Reads = c(94723857, 136352117, 20842914, 22466536, 7822296, 9144698, 
-              13741829, 5213223, 17735211, 5649056, 7799262, 6872312, 
-              2846474, 973822, 1199475, 654791, 805834, 865093, 186094, 
-              277580, 113679, 10351, 11458, 5436, 2958),
+    Disease = c(
+      # Infectious Diseases (9 cohorts)
+      "COVID-19", "HIV", "CMV-EBV", "Ebola", "HCV", "CMV", "EBV", "Dengue", "NDFI",
+      # Allergy & Airways (8 cohorts)
+      "Allergy-NoSIT", "Tonsillitis", "Tonsillitis-OSA", "OSA", "Asthma", "Allergy-SIT", "Allergic-Rhinitis-In", "Allergic-Rhinitis-Out",
+      # Autoimmune & Neuro (5 cohorts)
+      "Celiac-Disease", "SLE", "MS", "MuSK-MG", "AChR-MG",
+      # Hematology & Tumors (3 cohorts)
+      "AL-Amyloidosis", "POEMS", "CLL"
+    ),
+    Category = c(
+      rep("Infectious Diseases", 9),
+      rep("Allergy & Airways", 8),
+      rep("Autoimmune & Neuro", 5),
+      rep("Hematology & Tumors", 3)
+    ),
+    Cassettes = c(
+      # Infectious Diseases
+      28173417, 13062173, 4955294, 2727572, 484289, 421045, 307572, 184568, 5274,
+      # Allergy & Airways
+      4849675, 2311398, 1286409, 1101655, 348609, 269602, 7722, 4840,
+      # Autoimmune & Neuro
+      4805648, 2208050, 1235594, 391427, 353328,
+      # Hematology & Tumors
+      305232, 194487, 6049
+    ),
+    Reads = c(
+      # Infectious Diseases
+      162159470, 189544153, 36974413, 17740249, 972405, 440922, 1540540, 303356, 8644,
+      # Allergy & Airways
+      29912608, 24683347, 15542597, 9647906, 10428624, 508314, 13204, 7107,
+      # Autoimmune & Neuro
+      16697753, 12951216, 23126683, 1423374, 1334444,
+      # Hematology & Tumors
+      3392989, 835268, 17096
+    ),
     stringsAsFactors = FALSE
   )
   cohort_data$CatFactor <- factor(cohort_data$Category, levels = cat_order)
@@ -323,7 +337,7 @@ generate_unified_alluvial_svg <- function(selected_dis = "", df_micro = NULL, W 
     sprintf('  <g id="node-root" class="alluvial-node" style="opacity: %.2f;">', root_alpha),
     sprintf('    <rect x="%d" y="%.1f" width="%d" height="%.1f" rx="3" fill="#1d1d1f" />',
             x_root, root_ytop, w_root, root_h),
-    sprintf('    <text x="%d" y="%.1f" text-anchor="middle" font-size="12.5px" font-weight="700" fill="#1d1d1f" transform="rotate(-90, %d, %.1f)">OASpepDB (65.5M)</text>',
+    sprintf('    <text x="%d" y="%.1f" text-anchor="middle" font-size="12.5px" font-weight="700" fill="#1d1d1f" transform="rotate(-90, %d, %.1f)">OASpepDB (70.0M)</text>',
             x_root - 16, root_ymid, x_root - 16, root_ymid),
     '  </g>'
   )

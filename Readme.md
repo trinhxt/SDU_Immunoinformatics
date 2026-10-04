@@ -1,6 +1,6 @@
 # OASpepDB: Human Disease CDR3 Antibody Peptides Database
 
-A curated repository of **65,510,795** non-redundant, **disease-associated antibody CDR3 peptides** across **25 human disease cohorts**, engineered specifically for bottom-up immunoproteomics and liquid chromatography–tandem mass spectrometry (LC-MS/MS) database searching.
+A curated repository of **70,000,929** non-redundant, **disease-associated antibody CDR3 peptides** across **25 human disease cohorts**, engineered specifically for bottom-up immunoproteomics and liquid chromatography–tandem mass spectrometry (LC-MS/MS) database searching.
 
 **Prerequisites:** OS: Windows, Linux, macOS | Python >= 3.9 | R >= 4.2
 
@@ -35,7 +35,7 @@ SUCCESS: OASpepDB is 100% reproducible and ready to run!
 
 #### 2. How to Use this Database (Proteomics Workflow)
 
-For proteomics researchers who want to explore, query, and export search-ready databases across **all 25 disease cohorts (65.5 million peptides)** without needing to recompute from raw NGS reads:
+For proteomics researchers who want to explore, query, and export search-ready databases across **all 25 disease cohorts (70.0 million peptides)** without needing to recompute from raw NGS reads:
 
 **Step 1: Download Pre-compiled Database from Zenodo**  
 Download the complete partitioned database archive from **Zenodo** (*DOI: [10.5281/zenodo.10561456](https://doi.org/10.5281/zenodo.10561456)*). Extract the downloaded `CDR3_db` archive directly into the repository root as `CDR3_db/` (or place it at any custom path, e.g., `D:/OAS/unpaired/CDR3_db`).
@@ -55,7 +55,7 @@ Launch the web application using the 1-click launcher for your OS (`.bat`, `.sh`
 ```mermaid
 flowchart LR
     A["<b>1. Raw Repertoires</b><br/>14,433 OAS Repertoires<br/>(2+ Billion NGS Reads)"] --> B["<b>2. 3-Tier Negative Filter</b><br/>• -8,089 Healthy Repertoires<br/>• -UniProt Swiss-Prot<br/>• -NCBI RefSeq (GRCh38)"]
-    B --> C["<b>3. OASpepDB (CDR3_db)</b><br/>65,510,795 Neo-Clonotypes<br/>4-Tier Hive Parquet (ZSTD-9)"]
+    B --> C["<b>3. OASpepDB (CDR3_db)</b><br/>70,000,929 Neo-Clonotypes<br/>4-Tier Hive Parquet (ZSTD-9)"]
     C --> D["<b>4. Interactive Web Explorer</b><br/>DBquery.R (Shiny + DuckDB)<br/>• Patient convergence (N >= 1..5)<br/>• Reverse peptide lookup"]
     D --> E["<b>5. MS/MS Search Engines</b><br/>Calibrated FASTA (~1% VHH FDR)<br/>FragPipe, MaxQuant, Comet, SEQUEST"]
 ```

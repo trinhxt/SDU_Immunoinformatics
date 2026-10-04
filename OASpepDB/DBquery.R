@@ -67,7 +67,9 @@ ENTRAPMENT_REF_PATH <- resolve_data_path("entrapment_cassettes.fasta")
 
 detect_default_db_root <- function() {
   candidates <- c(
+    "D:/OAS/unpaired/CDR3_db_imgt",
     "D:/OAS/unpaired/CDR3_db",
+    "D:/OAS/unpaired/CDR3_db_v1",
     file.path(getwd(), "CDR3_db"),
     file.path(APP_DIR, "CDR3_db"),
     file.path(dirname(APP_DIR), "CDR3_db"),
@@ -1281,7 +1283,7 @@ server <- function(input, output, session) {
     if (!nzchar(cur_path)) {
       cur_path <- detect_default_db_root()
     }
-    if (!nzchar(cur_path)) cur_path <- "D:/OAS/unpaired/CDR3_db"
+    if (!nzchar(cur_path)) cur_path <- "D:/OAS/unpaired/CDR3_db_imgt"
 
     showModal(modalDialog(
       title = div(
@@ -1470,7 +1472,7 @@ server <- function(input, output, session) {
     if (is.null(cur_r) || is.na(cur_r)) cur_r <- 1
     
     if (!nzchar(dis)) {
-      # Baseline overview: Quick-select dropdown + 65.5M total count + Filters
+      # Baseline overview: Quick-select dropdown + 70.0M total count + Filters
       div(
         class = "glass-toolbar",
         # 1. Disease Quick Select
@@ -1493,13 +1495,13 @@ server <- function(input, output, session) {
             span(
               class = "badge bg-white text-secondary border",
               style = "font-size: 0.72rem; font-weight: 600; padding: 4px 8px; border-radius: 6px; border-color: rgba(0,0,0,0.12) !important; font-family: ui-monospace, SFMono-Regular, monospace; cursor: help;",
-              "65.5M CDR3 peptides"
+              "70.0M CDR3 peptides"
             ),
             div(
               class = "glass-tooltip-box",
               style = "width: 240px;",
               div(class = "glass-tooltip-title", icon("database", class = "me-1"), "Database Summary"),
-              "65,510,795 total non-redundant CDR3 peptides across all 25 disease cohorts."
+              "70,000,929 total non-redundant CDR3 peptides across all 25 disease cohorts."
             )
           )
         ),

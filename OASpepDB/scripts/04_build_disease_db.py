@@ -180,8 +180,9 @@ def extract_cdr3_tryptic_peptides(
     peptides conforming to rigorous immunoproteomics quality criteria:
       1. Proteotypic length: 7 to 40 amino acids.
       2. Framework blacklist exclusion: Rejects pure framework/tail fragments.
-      3. Hypervariable overlap: Covers at least 5 consecutive amino acids in
-         the CDR3 core, or >= 50% of the loop length for short CDR3s.
+      3. IMGT hypervariable overlap gate: Covers at least 3 consecutive amino
+         acids within the IMGT CDR3 core (positions 105-117), representing the
+         minimal structural paratope footprint (Wine et al., PNAS 2013; Lefranc et al., 2003).
 
     Parameters:
       cassette: Micro-cassette amino acid sequence
@@ -215,12 +216,12 @@ def extract_cdr3_tryptic_peptides(
         if p in FRAMEWORK_BLACKLIST:
             continue
 
-        # Criterion 3: CDR3 hypervariable overlap gate
+        # Criterion 3: IMGT CDR3 hypervariable overlap gate (minimal paratope footprint >= 3 aa)
         overlap_start = max(p_start, cdr3_start)
         overlap_end = min(p_end, cdr3_end)
         overlap_len = max(0, overlap_end - overlap_start)
 
-        if overlap_len >= 5 or (cdr3_len > 0 and overlap_len / cdr3_len >= 0.5):
+        if overlap_len >= 3:
             qualified.append(p)
 
     return qualified
