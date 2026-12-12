@@ -68,15 +68,8 @@ n_cassettes <- as.integer(dbGetQuery(con, sprintf(
 camelid_path <- file.path(data_dir, "camelid_cassettes.fasta")
 actual_n <- 0L
 if (file.exists(camelid_path)) {
-  target_camelid <- max(100L, as.integer(floor((n_cassettes * 0.01) / 100 + 0.5) * 100))
-  camelid_lines <- readLines(camelid_path, encoding = "UTF-8", warn = FALSE)
-  hdr_idx <- grep("^>", camelid_lines)
-  actual_n <- min(target_camelid, length(hdr_idx))
-  end_l <- if (actual_n < length(hdr_idx)) (hdr_idx[actual_n + 1] - 1) else length(camelid_lines)
-  tmp_c <- tempfile(fileext = ".fasta")
-  writeLines(camelid_lines[1:end_l], con = tmp_c, useBytes = TRUE)
-  file.append(fasta_file, tmp_c)
-  unlink(tmp_c)
+  actual_n <- length(grep("^>", readLines(camelid_path, encoding = "UTF-8", warn = FALSE)))
+  file.append(fasta_file, camelid_path)
 }
 
 cat(sprintf("[2/4] Exporting Metadata Parquet -> %s\n", metadata_file))

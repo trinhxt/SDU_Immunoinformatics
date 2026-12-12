@@ -46,7 +46,7 @@ Launch the web application using the 1-click launcher for your OS (`.bat`, `.sh`
 
 **Step 3: Explore and Export Data for LC-MS/MS Searching**  
 * **Cohort Stratification Dashboard**: Filter by disease, isotype (IgG, IgA, IgM, IgE, Light), tissue source (PBMC, Tonsil, Spleen), and minimum patient sharing ($N \ge 1, 2, 3, 5$) to isolate high-confidence public antibody clonotypes.
-* **Calibrated Proteomics Export**: Click **"Download FASTA"** to generate `OAS_<Disease>_<Date>.fasta` ready for search engines (FragPipe, MaxQuant, Comet, Mascot). The exported file automatically integrates minimal-flank micro-cassettes, common laboratory contaminants ([cRAP](https://www.thegpm.org/crap/)), and auto-scaled ~1% non-human Camelid VHH controls ($I \rightarrow L$ converted) for empirical false discovery rate (FDR) validation.
+* **Calibrated Proteomics Export**: Click **"Download FASTA"** to generate `OAS_<Disease>_<Date>.fasta` ready for search engines (FragPipe, MaxQuant, Comet, Mascot). The exported file automatically integrates minimal-flank micro-cassettes, common laboratory contaminants ([cRAP](https://www.thegpm.org/crap/)), and the full orthogonal non-human Camelid VHH control library ($I \rightarrow L$ converted) for empirical false discovery rate (FDR) validation.
 * **Reverse Peptide Lookup**: Paste experimental tryptic peptides identified by mass spectrometry to instantly reveal their matching clonotypes, disease specificity, isotype, and patient recurrence.
 
 #### 3. How OASpepDB Was Built & Full Reproduction
@@ -57,7 +57,7 @@ flowchart LR
     A["<b>1. Raw Repertoires</b><br/>14,433 OAS Repertoires<br/>(2+ Billion NGS Reads)"] --> B["<b>2. 3-Tier Negative Filter</b><br/>• -8,089 Healthy Repertoires<br/>• -UniProt Swiss-Prot<br/>• -NCBI RefSeq (GRCh38)"]
     B --> C["<b>3. OASpepDB (CDR3_db)</b><br/>70,000,929 Neo-Clonotypes<br/>4-Tier Hive Parquet (ZSTD-9)"]
     C --> D["<b>4. Interactive Web Explorer</b><br/>DBquery.R (Shiny + DuckDB)<br/>• Patient convergence (N >= 1..5)<br/>• Reverse peptide lookup"]
-    D --> E["<b>5. MS/MS Search Engines</b><br/>Calibrated FASTA (~1% VHH FDR)<br/>FragPipe, MaxQuant, Comet, SEQUEST"]
+    D --> E["<b>5. MS/MS Search Engines</b><br/>Calibrated FASTA (Full Camelid VHH Controls)<br/>FragPipe, MaxQuant, Comet, SEQUEST"]
 ```
 
 **Reproduce Full Production Database from Scratch (All 14,433 OAS Repertoires)**  

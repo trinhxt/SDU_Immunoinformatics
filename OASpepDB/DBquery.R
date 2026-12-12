@@ -2125,38 +2125,9 @@ server <- function(input, output, session) {
       if (file.exists(UNIPROT_REF_PATH)) {
         file.append(out_file, UNIPROT_REF_PATH)
       }
-      # 3. Append Camelid VHH Controls (PE=4, Auto-scaled to ~1% in round hundreds)
+      # 3. Append All Certified Orthogonal Camelid VHH Controls (PE=4)
       if (file.exists(CAMELID_REF_PATH)) {
-        count_sql <- sprintf("
-          SELECT COUNT(*) AS n FROM (
-            SELECT clonotype_id 
-            FROM read_parquet('%s', hive_partitioning=true)
-            WHERE %s
-            GROUP BY clonotype_id, cdr3_cassette
-          );
-        ", path_pattern, where_clause)
-        n_cassettes <- tryCatch({
-          as.integer(dbGetQuery(con, count_sql)$n[1])
-        }, error = function(e) 0L)
-        
-        target_camelid <- max(100L, as.integer(floor((n_cassettes * 0.01) / 100 + 0.5) * 100))
-        
-        camelid_lines <- readLines(CAMELID_REF_PATH, encoding = "UTF-8", warn = FALSE)
-        header_indices <- grep("^>", camelid_lines)
-        total_available <- length(header_indices)
-        actual_camelid <- min(target_camelid, total_available)
-        
-        if (actual_camelid < total_available) {
-          end_line <- header_indices[actual_camelid + 1] - 1
-          camelid_subset <- camelid_lines[1:end_line]
-        } else {
-          camelid_subset <- camelid_lines
-        }
-        
-        tmp_camelid <- tempfile(fileext = ".fasta")
-        writeLines(camelid_subset, con = tmp_camelid, useBytes = TRUE)
-        file.append(out_file, tmp_camelid)
-        unlink(tmp_camelid)
+        file.append(out_file, CAMELID_REF_PATH)
       }
     }, error = function(e) {
       warning(paste("FASTA Export error:", e$message))
@@ -2318,7 +2289,7 @@ server <- function(input, output, session) {
       "  - Group-Specific FDR:     PE=1 (Human Swiss-Prot & cRAP) vs PE=4 (OAS Cassettes & Camelid VHH)",
       "  - Camelid VHH Control:    Authentic Camelid VHH (Vicugna pacos, Camelus dromedarius)",
       "  - Camelid Orthogonality:  0.00% collision against Human Proteome, Healthy OAS & Disease OAS",
-      "  - Camelid Control Ratio:  Auto-scaled to ~1% of target cassette count for search space symmetry",
+      "  - Camelid Control Set:    Complete orthogonal Camelid VHH library included in full (no subsampling)",
       "  - Background Proteomes:   UniProt Swiss-Prot Canonical Human Reference (PE-annotated) & cRAP",
       "================================================================================"
     )
