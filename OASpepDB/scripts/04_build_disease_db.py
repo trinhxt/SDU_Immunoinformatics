@@ -107,33 +107,21 @@ def get_isotype_tail(isotype: str, chain: str, v_call: str = "", j_call: str = "
         return "ASTK"
 
 
-FRAMEWORK_BLACKLIST = {
-    "WGQGTLVTVSSASTK",
-    "GTLVTVSSASTK",
-    "GTLVTVSSASPTSPK",
-    "GTTVTVSSASTK",
-    "GSLVTVSSASTK",
-    "LTFGGGTK",
-    "SLTFGGGTK",
-    "AEDTATYYCAR",
-    "AEDTALYYCAR",
-    "SEDTATYYCAR",
-    "VEDTAVYYCAR",
-}
-
-
 def build_minimal_cassette(fr3: str, cdr3: str, fwr4: str, tail: str) -> tuple[str, int]:
     """
-    Constructs a minimal-flank micro-cassette engineered for bottom-up mass spectrometry.
-
-    Eliminates redundant upstream Framework 3 tryptic cleavage sites (e.g. ...LQMNSLR,
-    ...YYCAR) that generate non-specific shared framework PSMs during database searches:
-      - If CDR3 starts with basic residues at the junction (e.g. AR, AK, VR, TR),
-        tryptic cleavage occurs precisely after position 106. No upstream FR3 flank
-        is required; the cassette retains only the conserved C104 anchor.
-      - If CDR3 lacks a basic residue at position 106 (e.g. AS, AT, AG), cleavage
-        relies on the C-terminal-most basic residue of FR3 (e.g. ...AYMELSSLR).
-        Only the terminal non-cleavable segment of FR3 (e.g. SEDTAVYYC) is preserved.
+    Constructs an optimized micro-cassette bounded at the physiological trypsin
+    cleavage sites flanking the CDR3 region:
+      - N-terminal boundary: Scans upstream from the FR3/CDR3 junction to identify
+        the C-terminal-most basic residue (K or R, not followed by P) in FR3. The
+        cassette preserves the minimal terminal segment of FR3 (e.g. SEDTAVYYC...,
+        ~9-11 aa) to retain the conserved C104 anchor and natural FR3-CDR3 junction
+        framework peptides (e.g., AEDTATYYCAR).
+      - C-terminal boundary: Retains the full IMGT FR4 segment (fwr4) plus the
+        physiological constant-region extension tail (e.g. ASTK, ASPTSPK, GQPK),
+        which naturally terminates at the first CH1/CL tryptic cleavage site.
+        Ubiquitous framework and J-C junction peptides (e.g. WGQGTLVTVSSASTK,
+        GTLVTVSSASTK) are intentionally preserved in the search space to prevent
+        orphan framework MS/MS spectra from mis-assigning to CDR3 targets/decoys.
 
     Parameters:
       fr3: Full Framework 3 sequence from AIRR annotation (~25 aa)
@@ -144,15 +132,7 @@ def build_minimal_cassette(fr3: str, cdr3: str, fwr4: str, tail: str) -> tuple[s
     Returns:
       tuple of (minimal_cassette_sequence, cdr3_start_index)
     """
-    prefix = cdr3[:2].upper() if len(cdr3) >= 2 else ""
-
-    # Case 1: Tryptic cleavage site exists at the N-terminal anchor of CDR3 (AR, AK, etc.)
-    if prefix in ("AR", "AK", "VR", "TR", "PR", "GR", "IR", "LR"):
-        min_cas = "C" + cdr3 + fwr4 + tail
-        cdr3_start = 1
-        return min_cas, cdr3_start
-
-    # Case 2: No basic residue at junction; find the final K/R cleavage in FR3
+    # 1. N-terminal boundary: find the final K/R cleavage in FR3
     last_cleavage = -1
     for idx in range(len(fr3)):
         if fr3[idx] in ("K", "R"):
@@ -166,28 +146,32 @@ def build_minimal_cassette(fr3: str, cdr3: str, fwr4: str, tail: str) -> tuple[s
         # Fallback: retain at most the last 9 residues of FR3
         minimal_fr3 = fr3[-9:] if len(fr3) >= 9 else fr3
 
+    # 2. C-terminal boundary: preserve full FR4 + physiological constant-region tail
     min_cas = minimal_fr3 + cdr3 + fwr4 + tail
     cdr3_start = len(minimal_fr3)
     return min_cas, cdr3_start
 
 
 def extract_cdr3_tryptic_peptides(
-    cassette: str, cdr3_start: int, cdr3_len: int
+    cassette: str, cdr3_start: int, cdr3_len: int, min_overlap: int = 5
 ) -> list[str]:
     """
     Performs in-silico tryptic cleavage (cleaves at carboxyl side of Lys/Arg,
-    unless followed by Proline) and extracts ONLY bona fide CDR3-bearing tryptic
-    peptides conforming to rigorous immunoproteomics quality criteria:
+    unless followed by Proline) and indexes bona fide CDR3-bearing tryptic
+    peptides conforming to immunoproteomics quality criteria:
       1. Proteotypic length: 7 to 40 amino acids.
-      2. Framework blacklist exclusion: Rejects pure framework/tail fragments.
-      3. IMGT hypervariable overlap gate: Covers at least 3 consecutive amino
-         acids within the IMGT CDR3 core (positions 105-117), representing the
-         minimal structural paratope footprint (Wine et al., PNAS 2013; Lefranc et al., 2003).
+      2. IMGT hypervariable overlap gate: Covers at least min_overlap consecutive
+         amino acids within the IMGT CDR3 core (positions 105-117), representing a
+         rigorous structural paratope footprint (Wine et al., PNAS 2013; Lefranc et al., 2003).
+    Note: Flanking ubiquitous framework peptides are NOT blacklisted or stripped from
+    the exported micro-cassette sequence; this index only tags CDR3-spanning peptides
+    for clonotype qualification and post-search lookup.
 
     Parameters:
       cassette: Micro-cassette amino acid sequence
       cdr3_start: 0-based start index of the CDR3 loop within the cassette
       cdr3_len: Length of the core CDR3 loop
+      min_overlap: Minimum amino acid overlap with CDR3 loop (default: 5)
 
     Returns:
       List of unique qualified peptide sequences spanning the CDR3 core.
@@ -212,16 +196,12 @@ def extract_cdr3_tryptic_peptides(
         if not (7 <= len(p) <= 40):
             continue
 
-        # Criterion 2: Framework blacklist exclusion
-        if p in FRAMEWORK_BLACKLIST:
-            continue
-
-        # Criterion 3: IMGT CDR3 hypervariable overlap gate (minimal paratope footprint >= 3 aa)
+        # Criterion 2: IMGT CDR3 hypervariable overlap gate (minimal paratope footprint >= min_overlap aa)
         overlap_start = max(p_start, cdr3_start)
         overlap_end = min(p_end, cdr3_end)
         overlap_len = max(0, overlap_end - overlap_start)
 
-        if overlap_len >= 3:
+        if overlap_len >= min_overlap:
             qualified.append(p)
 
     return qualified
@@ -301,6 +281,7 @@ def process_single_partition(
     ref_set: set[str],
     data_dir: Path,
     out_root: Path,
+    min_overlap: int = 5,
 ) -> dict:
     """
     Processes all disease files associated with a single (Disease_short, BSource, BType, Isotype)
@@ -401,7 +382,7 @@ def process_single_partition(
                 # FILTER 2 & 3 (Tier 2 & 3 Proteome Reference Subtraction)
                 # --------------------------------------------------------------
                 tryptic_cdr3_peps = extract_cdr3_tryptic_peptides(
-                    cassette, cdr3_start_idx, len(cdr3)
+                    cassette, cdr3_start_idx, len(cdr3), min_overlap=min_overlap
                 )
 
                 # Disqualify cassettes yielding no detectable proteotypic CDR3 tryptic peptide
@@ -634,6 +615,12 @@ def main():
         help="Number of concurrent worker threads (default: min(8, CPU count))",
     )
     parser.add_argument(
+        "--min-overlap",
+        type=int,
+        default=5,
+        help="Minimum amino acid overlap of tryptic peptides with IMGT CDR3 core (default: 5)",
+    )
+    parser.add_argument(
         "--disease",
         type=str,
         default=None,
@@ -656,6 +643,7 @@ def main():
     print(f"Tier 1 Healthy:     {healthy_cache_path}")
     print(f"Tier 2 & 3 Proteome:{neg_ref_path}")
     print(f"Output Database:    {out_dir}")
+    print(f"CDR3 Overlap Gate:  >= {args.min_overlap} AAs (Pure proteotypic paratope footprint)")
     print(f"Worker Threads:     {args.workers} (CPU cores available: {os.cpu_count()})")
     print(f"System RAM:         {psutil.virtual_memory().total / (1024**3):.1f} GB")
     print("=" * 80)
@@ -716,6 +704,7 @@ def main():
                 ref_set,
                 data_dir,
                 out_dir,
+                min_overlap=args.min_overlap,
             ): pkey
             for pkey, files in partition_groups.items()
         }

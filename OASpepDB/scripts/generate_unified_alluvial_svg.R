@@ -133,23 +133,23 @@ generate_unified_alluvial_svg <- function(selected_dis = "", df_micro = NULL, W 
     ),
     Cassettes = c(
       # Infectious Diseases
-      28173417, 13062173, 4955294, 2727572, 484289, 421045, 307572, 184568, 5274,
+      30871244, 16487696, 5948177, 3368430, 487959, 414884, 340015, 183688, 5226,
       # Allergy & Airways
-      4849675, 2311398, 1286409, 1101655, 348609, 269602, 7722, 4840,
+      5323175, 2750490, 1520677, 1430600, 480326, 270722, 8019, 4947,
       # Autoimmune & Neuro
-      4805648, 2208050, 1235594, 391427, 353328,
+      5147827, 2803100, 1626242, 388976, 359085,
       # Hematology & Tumors
-      305232, 194487, 6049
+      329055, 185882, 6251
     ),
     Reads = c(
       # Infectious Diseases
-      162159470, 189544153, 36974413, 17740249, 972405, 440922, 1540540, 303356, 8644,
+      161667791, 189020461, 36844307, 17673660, 968051, 439274, 1536305, 302223, 8613,
       # Allergy & Airways
-      29912608, 24683347, 15542597, 9647906, 10428624, 508314, 13204, 7107,
+      29832202, 24587954, 15481807, 9606649, 10422674, 506186, 13102, 7062,
       # Autoimmune & Neuro
-      16697753, 12951216, 23126683, 1423374, 1334444,
+      16634090, 12890054, 23069108, 1420048, 1330424,
       # Hematology & Tumors
-      3392989, 835268, 17096
+      3384686, 835268, 17042
     ),
     stringsAsFactors = FALSE
   )
@@ -337,8 +337,8 @@ generate_unified_alluvial_svg <- function(selected_dis = "", df_micro = NULL, W 
     sprintf('  <g id="node-root" class="alluvial-node" style="opacity: %.2f;">', root_alpha),
     sprintf('    <rect x="%d" y="%.1f" width="%d" height="%.1f" rx="3" fill="#1d1d1f" />',
             x_root, root_ytop, w_root, root_h),
-    sprintf('    <text x="%d" y="%.1f" text-anchor="middle" font-size="12.5px" font-weight="700" fill="#1d1d1f" transform="rotate(-90, %d, %.1f)">OASpepDB (70.0M)</text>',
-            x_root - 16, root_ymid, x_root - 16, root_ymid),
+    sprintf('    <text x="%d" y="%.1f" text-anchor="middle" font-size="12.5px" font-weight="700" fill="#1d1d1f" transform="rotate(-90, %d, %.1f)">OASpepDB (%s)</text>',
+            x_root - 16, root_ymid, x_root - 16, root_ymid, fmt_n(sum(cohort_data$Cassettes))),
     '  </g>'
   )
   

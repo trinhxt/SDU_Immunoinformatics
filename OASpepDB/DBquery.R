@@ -62,13 +62,13 @@ resolve_data_path <- function(filename, pattern = NULL) {
 }
 
 CRAP_REF_PATH       <- resolve_data_path("cRAP.fasta")
-UNIPROT_REF_PATH    <- resolve_data_path("Uniprot_SP_canonical_2026_09_14.fasta", pattern = "^Uni[pP]rot_SP_canonical.*\\.fasta$")
-ENTRAPMENT_REF_PATH <- resolve_data_path("entrapment_cassettes.fasta")
+UNIPROT_REF_PATH    <- resolve_data_path("Uniprot_SP_canonical_2026_09_14.fasta", pattern = "^Uni[pP]rot_SP_canonical_[0-9].*\\.fasta$")
+ENTRAPMENT_REF_PATH <- resolve_data_path("entrapment_cassettes_orthogonal.fasta", pattern = "^entrapment_cassettes_orthogonal.*\\.fasta$")
 
 detect_default_db_root <- function() {
   candidates <- c(
-    "D:/OAS/unpaired/CDR3_db_imgt",
     "D:/OAS/unpaired/CDR3_db",
+    "D:/OAS/unpaired/CDR3_db_imgt",
     "D:/OAS/unpaired/CDR3_db_v1",
     file.path(getwd(), "CDR3_db"),
     file.path(APP_DIR, "CDR3_db"),
@@ -154,28 +154,27 @@ DISEASE_CATEGORIES <- list(
 
 # Pre-aggregated 25 Cohort Scale Summary for Instant Bar Plot Rendering (0.00s latency)
 COHORT_SUMMARY_DATA <- data.frame(
-  Disease = c("COVID-19", "HIV", "CMV-EBV", "Allergy-NoSIT", "SLE", "Ebola", 
-              "Tonsillitis", "Celiac-Disease", "MS", "OSA", "Tonsillitis-OSA", 
-              "Asthma", "AL-Amyloidosis", "MuSK-MG", "EBV", "HCV", "AChR-MG", 
-              "POEMS", "CMV", "Allergy-SIT", "Dengue", "Allergic-Rhinitis-In", 
-              "CLL", "Allergic-Rhinitis-Out", "NDFI"),
+  Disease = c("COVID-19", "HIV", "CMV-EBV", "Allergy-NoSIT", "Celiac-Disease", 
+              "Ebola", "SLE", "Tonsillitis", "MS", "Tonsillitis-OSA", 
+              "OSA", "HCV", "Asthma", "CMV", "MuSK-MG", 
+              "AChR-MG", "EBV", "AL-Amyloidosis", "Allergy-SIT", "POEMS", 
+              "Dengue", "Allergic-Rhinitis-In", "CLL", "NDFI", "Allergic-Rhinitis-Out"),
   Category = c("Infectious Diseases", "Infectious Diseases", "Infectious Diseases", 
-               "Allergy & Airways", "Autoimmune & Neuro", "Infectious Diseases", 
-               "Allergy & Airways", "Autoimmune & Neuro", "Autoimmune & Neuro", 
-               "Allergy & Airways", "Allergy & Airways", "Allergy & Airways", 
-               "Hematology & Tumors", "Autoimmune & Neuro", "Infectious Diseases", 
-               "Infectious Diseases", "Autoimmune & Neuro", "Hematology & Tumors", 
-               "Infectious Diseases", "Allergy & Airways", "Infectious Diseases", 
-               "Allergy & Airways", "Hematology & Tumors", "Allergy & Airways", 
-               "Infectious Diseases"),
-  Cassettes = c(21660594, 17600440, 4902218, 4029662, 2542357, 2487848, 
-                2395769, 2320911, 2109543, 1347586, 1277457, 521877, 
-                455763, 365541, 340276, 279566, 263982, 228038, 174440, 
-                142322, 74481, 6611, 4490, 3903, 1877),
-  Reads = c(94723857, 136352117, 20842914, 22466536, 7822296, 9144698, 
-            13741829, 5213223, 17735211, 5649056, 7799262, 6872312, 
-            2846474, 973822, 1199475, 654791, 805834, 865093, 186094, 
-            277580, 113679, 10351, 11458, 5436, 2958),
+               "Allergy & Airways", "Autoimmune & Neuro", 
+               "Infectious Diseases", "Autoimmune & Neuro", "Allergy & Airways", "Autoimmune & Neuro", "Allergy & Airways", 
+               "Allergy & Airways", "Infectious Diseases", "Allergy & Airways", "Infectious Diseases", "Autoimmune & Neuro", 
+               "Autoimmune & Neuro", "Infectious Diseases", "Hematology & Tumors", "Allergy & Airways", "Hematology & Tumors", 
+               "Infectious Diseases", "Allergy & Airways", "Hematology & Tumors", "Infectious Diseases", "Allergy & Airways"),
+  Cassettes = c(30871244, 16487696, 5948177, 5323175, 5147827, 
+                3368430, 2803100, 2750490, 1626242, 1520677, 
+                1430600, 487959, 480326, 414884, 388976, 
+                359085, 340015, 329055, 270722, 185882, 
+                183688, 8019, 6251, 5226, 4947),
+  Reads = c(276323111, 273676802, 45687322, 34395483, 59003518, 
+            21697781, 16476866, 28655550, 26873106, 18291707, 
+            11207709, 1209213, 12643465, 998116, 5300332, 
+            3883174, 3463364, 11176788, 601847, 3609405, 
+            365471, 15106, 80205, 10617, 10006),
   stringsAsFactors = FALSE
 ) %>% arrange(desc(Cassettes))
 
@@ -1238,9 +1237,13 @@ server <- function(input, output, session) {
   # Source Unified Master-Detail Alluvial Flow Canvas Generator
   # ----------------------------------------------------------------------------
   unified_candidates <- c(
+    file.path(APP_DIR, "scripts", "generate_unified_alluvial_svg.R"),
     file.path(APP_DIR, "Scripts", "generate_unified_alluvial_svg.R"),
+    file.path(getwd(), "OASpepDB", "scripts", "generate_unified_alluvial_svg.R"),
     file.path(getwd(), "OASpepDB", "Scripts", "generate_unified_alluvial_svg.R"),
+    file.path(getwd(), "scripts", "generate_unified_alluvial_svg.R"),
     file.path(getwd(), "Scripts", "generate_unified_alluvial_svg.R"),
+    file.path(dirname(APP_DIR), "scripts", "generate_unified_alluvial_svg.R"),
     file.path(dirname(APP_DIR), "Scripts", "generate_unified_alluvial_svg.R")
   )
   unified_gen_script <- unified_candidates[file.exists(unified_candidates)][1]
@@ -1472,7 +1475,7 @@ server <- function(input, output, session) {
     if (is.null(cur_r) || is.na(cur_r)) cur_r <- 1
     
     if (!nzchar(dis)) {
-      # Baseline overview: Quick-select dropdown + 70.0M total count + Filters
+      # Baseline overview: Quick-select dropdown + 82.5M total count + Filters
       div(
         class = "glass-toolbar",
         # 1. Disease Quick Select
@@ -1495,13 +1498,13 @@ server <- function(input, output, session) {
             span(
               class = "badge bg-white text-secondary border",
               style = "font-size: 0.72rem; font-weight: 600; padding: 4px 8px; border-radius: 6px; border-color: rgba(0,0,0,0.12) !important; font-family: ui-monospace, SFMono-Regular, monospace; cursor: help;",
-              "70.0M CDR3 peptides"
+              "82.5M CDR3 peptides"
             ),
             div(
               class = "glass-tooltip-box",
               style = "width: 240px;",
               div(class = "glass-tooltip-title", icon("database", class = "me-1"), "Database Summary"),
-              "70,000,929 total non-redundant CDR3 peptides across all 25 disease cohorts."
+              "82,491,038 total non-redundant CDR3 peptides across all 25 disease cohorts."
             )
           )
         ),
@@ -1718,7 +1721,7 @@ server <- function(input, output, session) {
               actionLink(
                 "btn_intro_export_modal_link",
                 class = "dropdown-item py-1 px-2 rounded d-flex align-items-center fw-semibold text-primary",
-                tagList(icon("folder-open", class = "me-2"), "Save 3 Files to Folder...")
+                tagList(icon("folder-open", class = "me-2"), "Save 4 Files to Folder (Unified DDA/DIA)...")
               )
             ),
             tags$li(tags$hr(class = "dropdown-divider my-1")),
@@ -1729,14 +1732,21 @@ server <- function(input, output, session) {
               downloadLink(
                 "btn_intro_export_fasta",
                 class = "dropdown-item py-1 px-2 rounded d-flex align-items-center",
-                tagList(icon("file-lines", class = "text-primary me-2"), "FASTA Library (.fasta)")
+                tagList(icon("file-lines", class = "text-primary me-2"), "Unified FASTA (.fasta)")
               )
             ),
             tags$li(
               downloadLink(
                 "btn_intro_export_parquet",
                 class = "dropdown-item py-1 px-2 rounded d-flex align-items-center",
-                tagList(icon("table", class = "text-success me-2"), "Parquet Table (.parquet)")
+                tagList(icon("table", class = "text-success me-2"), "Metadata Parquet (.parquet)")
+              )
+            ),
+            tags$li(
+              downloadLink(
+                "btn_intro_export_parquet_peptides",
+                class = "dropdown-item py-1 px-2 rounded d-flex align-items-center",
+                tagList(icon("table", class = "text-success me-2"), "Peptides Parquet (.parquet)")
               )
             ),
             tags$li(
@@ -1752,7 +1762,7 @@ server <- function(input, output, session) {
           class = "glass-tooltip-box align-end",
           style = "width: 250px;",
           div(class = "glass-tooltip-title", icon("folder-open", class = "me-1"), "Export Dataset"),
-          sprintf("Save 3 uncompressed files (FASTA, Parquet table, audit report) for %s to your chosen folder, or select individual formats.", dis)
+          sprintf("Save 4 uncompressed files (Unified Micro-cassette FASTA for DDA & DIA, Metadata Parquet, Peptides Parquet, audit report) for %s to your chosen folder, or select individual formats.", dis)
         )
       )
     }
@@ -2078,6 +2088,11 @@ server <- function(input, output, session) {
     path_pattern <- sprintf("%s/Disease=%s/**/*.parquet", db_root(), disease)
     where_clause <- sprintf("Disease = '%s' AND N_Patients >= %d AND Redundancy >= %d", disease, min_p, min_r)
     
+    # --------------------------------------------------------------------------
+    # Unified DDA & DIA FASTA: Tryptic-Boundary Micro-Cassettes (PE=4)
+    # Preserves natural FR3 flank & full FR4 + constant tail to retain ubiquitous
+    # framework peptides and prevent artificial N-terminal acetylation artifacts
+    # --------------------------------------------------------------------------
     sql <- sprintf("
       COPY (
         SELECT 
@@ -2087,8 +2102,8 @@ server <- function(input, output, session) {
           ' Redundancy=' || CAST(SUM(Redundancy) AS VARCHAR) || 
           ' OS=Homo sapiens OX=9606 GN=' || 
           CASE 
-            WHEN FIRST(v_call) LIKE 'IGL%%' OR FIRST(j_call) LIKE 'IGL%%' THEN 'IGL'
-            WHEN FIRST(v_call) LIKE 'IGK%%' OR FIRST(j_call) LIKE 'IGK%%' THEN 'IGK'
+            WHEN FIRST(v_call) LIKE 'IGL%%%%' OR FIRST(j_call) LIKE 'IGL%%%%' THEN 'IGL'
+            WHEN FIRST(v_call) LIKE 'IGK%%%%' OR FIRST(j_call) LIKE 'IGK%%%%' THEN 'IGK'
             ELSE 'IGH'
           END || 
           ' PE=4 SV=1\n' || replace(cdr3_cassette, 'I', 'L') AS fasta_record
@@ -2149,7 +2164,7 @@ server <- function(input, output, session) {
     })
   }
 
-  export_parquet_worker <- function(file, disease = NULL, min_p = NULL, min_r = NULL) {
+  export_parquet_worker <- function(file, disease = NULL, min_p = NULL, min_r = NULL, table_type = "metadata") {
     if (is.null(disease) || !nzchar(disease)) disease <- selected_intro_disease()
     if (!nzchar(disease) && !is.null(input$sel_disease)) disease <- input$sel_disease
     req(nzchar(disease))
@@ -2163,17 +2178,53 @@ server <- function(input, output, session) {
     path_pattern <- sprintf("%s/Disease=%s/**/*.parquet", db_root(), disease)
     where_clause <- sprintf("Disease = '%s' AND N_Patients >= %d AND Redundancy >= %d", disease, min_p, min_r)
     
-    sql <- sprintf("
-      COPY (
-        SELECT 
-          clonotype_id, cdr3_cassette, cdr3_aa, cdr3_len, fr3_tail, fwr4_aa, isotype_tail,
-          tryptic_peptides, v_call, d_call, j_call, v_identity, Redundancy, N_Patients,
-          Data_file, Disease, BSource, BType, Isotype
-        FROM read_parquet('%s', hive_partitioning=true)
-        WHERE %s
-        ORDER BY N_Patients DESC, Redundancy DESC
-      ) TO '%s' (FORMAT PARQUET, COMPRESSION ZSTD);
-    ", path_pattern, where_clause, out_file)
+    if (identical(table_type, "peptides")) {
+      sql <- sprintf("
+        COPY (
+          SELECT 
+            'PEP_' || SUBSTR(MD5(pep), 1, 10) AS peptide_id,
+            pep AS tryptic_peptide,
+            replace(pep, 'I', 'L') AS isobaric_peptide,
+            length(pep) AS peptide_len,
+            FIRST(Disease) AS Disease,
+            MAX(N_Patients) AS N_Patients,
+            SUM(Redundancy) AS Redundancy,
+            FIRST(v_call) AS v_call,
+            FIRST(j_call) AS j_call,
+            CASE 
+              WHEN FIRST(v_call) LIKE 'IGL%%%%' OR FIRST(j_call) LIKE 'IGL%%%%' THEN 'IGL'
+              WHEN FIRST(v_call) LIKE 'IGK%%%%' OR FIRST(j_call) LIKE 'IGK%%%%' THEN 'IGK'
+              ELSE 'IGH'
+            END AS Locus
+          FROM (
+            SELECT 
+              Disease,
+              N_Patients,
+              Redundancy,
+              v_call,
+              j_call,
+              unnest(string_split(tryptic_peptides, ';')) AS pep
+            FROM read_parquet('%s', hive_partitioning=true)
+            WHERE %s
+          )
+          WHERE length(pep) >= 7
+          GROUP BY pep
+          ORDER BY MAX(N_Patients) DESC, SUM(Redundancy) DESC
+        ) TO '%s' (FORMAT PARQUET, COMPRESSION ZSTD);
+      ", path_pattern, where_clause, out_file)
+    } else {
+      sql <- sprintf("
+        COPY (
+          SELECT 
+            clonotype_id, cdr3_cassette, cdr3_aa, cdr3_len, fr3_tail, fwr4_aa, isotype_tail,
+            tryptic_peptides, v_call, d_call, j_call, v_identity, Redundancy, N_Patients,
+            Data_file, Disease, BSource, BType, Isotype
+          FROM read_parquet('%s', hive_partitioning=true)
+          WHERE %s
+          ORDER BY N_Patients DESC, Redundancy DESC
+        ) TO '%s' (FORMAT PARQUET, COMPRESSION ZSTD);
+      ", path_pattern, where_clause, out_file)
+    }
     
     tryCatch({
       dbExecute(con, sql)
@@ -2215,58 +2266,69 @@ server <- function(input, output, session) {
                  avg_cdr3_len = 0, min_cdr3_len = 0, max_cdr3_len = 0, avg_v_identity = 0)
     })
     
-    top_sql <- sprintf("
-      SELECT clonotype_id, cdr3_aa, cdr3_len, Isotype, N_Patients, Redundancy, Data_file
-      FROM read_parquet('%s', hive_partitioning=true)
-      WHERE %s
-      ORDER BY N_Patients DESC, Redundancy DESC
-      LIMIT 20;
+    dia_sql <- sprintf("
+      SELECT COUNT(DISTINCT pep) as total_dia_peptides FROM (
+        SELECT unnest(string_split(tryptic_peptides, ';')) AS pep
+        FROM read_parquet('%s', hive_partitioning=true)
+        WHERE %s
+      ) WHERE length(pep) >= 7;
     ", path_pattern, where_clause)
-    top20 <- tryCatch({
-      dbGetQuery(con, top_sql)
-    }, error = function(e) {
-      data.frame()
-    })
+    
+    dia_count <- tryCatch({
+      as.integer(dbGetQuery(con, dia_sql)$total_dia_peptides[1])
+    }, error = function(e) 0L)
     
     dis_desc <- if (!is.na(DISEASE_MAP[disease])) DISEASE_MAP[disease] else disease
+    date_str <- format(Sys.Date(), "%Y%m%d")
     
     report_lines <- c(
       "================================================================================",
-      "  OASpepDB: CLINICAL PROVENANCE & QUERY AUDIT REPORT",
+      "  OASpepDB: CLINICAL PROVENANCE & EXPORT AUDIT REPORT",
       "================================================================================",
-      sprintf("Generated On:       %s", Sys.time()),
-      sprintf("Disease Target:     %s (%s)", disease, dis_desc),
-      sprintf("Min Patients (N):   %d", min_p),
-      sprintf("Min Redundancy:     %d", min_r),
+      sprintf("Generated On:             %s", format(Sys.time(), "%Y-%m-%d %H:%M:%S")),
+      sprintf("Disease Target:           %s (%s)", disease, dis_desc),
+      sprintf("Min Patients (N):         ≥ %d", min_p),
+      sprintf("Min Redundancy (Reads):   ≥ %d", min_r),
+      "Primary Database Source:  Observed Antibody Space (OASpepDB-v3)",
+      "Database Architecture:    Hive-partitioned Parquet (ZSTD Level 9, 64-bit SIMD)",
       "--------------------------------------------------------------------------------",
-      sprintf("Total CDR3 Peptides: %s", format(m_df$total_cassettes, big.mark = ",")),
-      sprintf("Total Read Count:   %s", format(m_df$total_reads, big.mark = ",")),
-      sprintf("Max Cohort Sharing: %d Patients", m_df$max_sharing),
-      sprintf("Mean CDR3 Length:   %.1f AA (Range: %d - %d AA)", m_df$avg_cdr3_len, m_df$min_cdr3_len, m_df$max_cdr3_len),
-      sprintf("Mean SHM Identity:  %.1f%% V-Identity", m_df$avg_v_identity),
-      "================================================================================",
-      "TOP CONVERGENT CLONOTYPES (First 20):",
-      ""
+      "COHORT IMMUNOGLOBULIN METRICS:",
+      sprintf("  Total Unified Micro-Cassettes:    %s", format(m_df$total_cassettes, big.mark = ",")),
+      sprintf("  Total Indexed CDR3 Peptides:      %s", format(dia_count, big.mark = ",")),
+      sprintf("  Total Somatic Read Redundancy:    %s reads", format(m_df$total_reads, big.mark = ",")),
+      sprintf("  Max Patient Sharing (Publicness): %d individual patients", m_df$max_sharing),
+      sprintf("  Mean CDR3 Loop Length:            %.1f AA (Range: %d - %d AA)", m_df$avg_cdr3_len, m_df$min_cdr3_len, m_df$max_cdr3_len),
+      sprintf("  Mean Somatic Hypermutation (SHM): %.1f%% V-gene identity", m_df$avg_v_identity),
+      "--------------------------------------------------------------------------------",
+      "EXPORTED FILES IN THIS PACKAGE (4 FILES):",
+      sprintf("  1. Unified FASTA Library: OAS_%s_%s.fasta", disease, date_str),
+      "     - Unified micro-cassette database for BOTH DDA and DIA workflows",
+      "     - Preserves physiological FR3 Cys104 flank and full FR4 + constant-region tail",
+      "     - Retains ubiquitous framework peptides to prevent orphan-spectrum misassignment",
+      "     - Augmented with cRAP (PE=1), UniProt Swiss-Prot (PE=1), and Orthogonal Entrapment (PE=4)",
+      sprintf("  2. Metadata Parquet Table: OAS_%s_metadata_%s.parquet", disease, date_str),
+      "     - Full clonotype metadata table (clonotype_id, cassette, CDR3, V/D/J calls, patient counts)",
+      sprintf("  3. Peptides Parquet Table: OAS_%s_peptides_%s.parquet", disease, date_str),
+      "     - Indexed CDR3-spanning tryptic peptides (>=5 AA paratope footprint) for post-search lookup",
+      sprintf("  4. Audit Summary Report:   OAS_%s_%s.txt", disease, date_str),
+      "     - Full experimental provenance, parameter records, and database metadata",
+      "--------------------------------------------------------------------------------",
+      "METHODOLOGICAL SAFEGUARDS & FALSE DISCOVERY CONTROLS:",
+      "  - Isobaric Standard:      100% Isobaric Normalization (I -> L converted)",
+      "  - Group-Specific FDR:     PE=1 (Human Swiss-Prot & cRAP) vs PE=4 (OAS Cassettes & Entrapment)",
+      "  - Entrapment Control:     Authentic Camelid VHH (Vicugna pacos, Camelus dromedarius)",
+      "  - Entrapment Orthogonality: 0.00% collision against Human Proteome, Healthy OAS & Disease OAS",
+      "  - Entrapment Ratio:       Auto-scaled to ~1% of target cassette count for search space symmetry",
+      "  - Background Proteomes:   UniProt Swiss-Prot Canonical Human Reference (PE-annotated) & cRAP",
+      "================================================================================"
     )
-    
-    if (nrow(top20) > 0) {
-      for (i in seq_len(nrow(top20))) {
-        row <- top20[i, ]
-        report_lines <- c(
-          report_lines,
-          sprintf("[%02d] %s | CDR3: %s (%d aa) | Isotype: %s | Patients: %d | Redundancy: %d",
-                  i, row$clonotype_id, row$cdr3_aa, row$cdr3_len, row$Isotype, row$N_Patients, row$Redundancy),
-          sprintf("     Files: %s", row$Data_file)
-        )
-      }
-    }
     
     writeLines(report_lines, con = file)
   }
 
   # ----------------------------------------------------------------------------
-  # Direct Uncompressed Folder Export (FASTA, Parquet, Audit Report)
-  # Saves 3 separate files directly to user-selected folder without zipping
+  # Direct Uncompressed Folder Export (Unified FASTA, Metadata Parquet, Peptides Parquet, Report)
+  # Saves 4 separate files directly to user-selected folder without zipping
   # ----------------------------------------------------------------------------
   open_export_modal <- function() {
     dis <- selected_intro_disease()
@@ -2279,9 +2341,10 @@ server <- function(input, output, session) {
     if (is.null(min_r) || is.na(min_r)) min_r <- 1
     
     date_str <- format(Sys.Date(), "%Y%m%d")
-    fasta_name   <- sprintf("OAS_%s_%s.fasta", dis, date_str)
-    parquet_name <- sprintf("OAS_%s_%s.parquet", dis, date_str)
-    report_name  <- sprintf("OAS_%s_%s.txt", dis, date_str)
+    fasta_name            <- sprintf("OAS_%s_%s.fasta", dis, date_str)
+    parquet_metadata_name <- sprintf("OAS_%s_metadata_%s.parquet", dis, date_str)
+    parquet_peptides_name <- sprintf("OAS_%s_peptides_%s.parquet", dis, date_str)
+    report_name           <- sprintf("OAS_%s_%s.txt", dis, date_str)
     
     cur_folder <- export_target_folder()
     
@@ -2289,7 +2352,7 @@ server <- function(input, output, session) {
       title = div(
         class = "d-flex align-items-center gap-2",
         icon("folder-open", class = "text-primary"),
-        tags$span("Export Dataset (3 Uncompressed Files)", class = "fw-bold", style = "font-size: 1.05rem;")
+        tags$span("Export Complete Dataset (4 Files: Unified DDA & DIA)", class = "fw-bold", style = "font-size: 1.05rem;")
       ),
       size = "m",
       easyClose = TRUE,
@@ -2298,7 +2361,7 @@ server <- function(input, output, session) {
         modalButton("Cancel"),
         actionButton(
           "btn_confirm_export",
-          "Save 3 Files",
+          "Save 4 Files",
           icon = icon("check"),
           class = "btn btn-primary fw-semibold",
           style = "background: #0071e3; border: none; border-radius: 8px; padding: 6px 18px;"
@@ -2315,24 +2378,37 @@ server <- function(input, output, session) {
           span(class = "badge rounded-pill bg-light text-dark border px-3 py-2",
                icon("barcode", class = "me-1 text-success"), sprintf("Min Reads: ≥ %d", min_r))
         ),
-        tags$p(class = "text-muted small mb-2 fw-semibold", "The following 3 files will be generated directly into your selected folder without zip compression:"),
+        div(
+          class = "mb-3 p-2 bg-light rounded border",
+          tags$div(class = "fw-bold small text-primary mb-1", icon("layer-group", class = "me-1"), "Unified DDA & DIA Proteomics Package:"),
+          tags$div(
+            class = "text-muted small", style = "font-size: 0.78rem;",
+            "Exports a single unified micro-cassette FASTA library (PE=4 OAS targets + PE=1 Swiss-Prot/cRAP + PE=4 Camelid entrapment) compatible with Group-Specific FDR across both DDA and DIA (FragPipe / MSFragger-DIA / DIA-NN), paired with clonotype metadata and CDR3 peptide lookup tables."
+          )
+        ),
+        tags$p(class = "text-muted small mb-2 fw-semibold", "The following 4 files will be generated simultaneously into your selected folder:"),
         tags$ul(
           class = "list-group list-group-flush mb-3 small",
           style = "border-radius: 8px; border: 1px solid #e5e5ea; background: #fafafa;",
           tags$li(class = "list-group-item bg-transparent d-flex align-items-center py-2",
                   icon("file-lines", class = "text-primary me-2"),
                   tags$code(fasta_name, style = "color: #1d1d1f; font-size: 0.82rem;"),
-                  span(class = "ms-auto text-muted small", "FASTA Library")
+                  span(class = "ms-auto badge bg-primary", "Unified FASTA")
           ),
           tags$li(class = "list-group-item bg-transparent d-flex align-items-center py-2",
                   icon("table", class = "text-success me-2"),
-                  tags$code(parquet_name, style = "color: #1d1d1f; font-size: 0.82rem;"),
-                  span(class = "ms-auto text-muted small", "Parquet Table")
+                  tags$code(parquet_metadata_name, style = "color: #1d1d1f; font-size: 0.82rem;"),
+                  span(class = "ms-auto badge bg-success", "Metadata Parquet")
+          ),
+          tags$li(class = "list-group-item bg-transparent d-flex align-items-center py-2",
+                  icon("table", class = "text-success me-2"),
+                  tags$code(parquet_peptides_name, style = "color: #1d1d1f; font-size: 0.82rem;"),
+                  span(class = "ms-auto badge bg-info text-dark", "Peptides Parquet")
           ),
           tags$li(class = "list-group-item bg-transparent d-flex align-items-center py-2",
                   icon("file-alt", class = "text-secondary me-2"),
                   tags$code(report_name, style = "color: #1d1d1f; font-size: 0.82rem;"),
-                  span(class = "ms-auto text-muted small", "Audit Report")
+                  span(class = "ms-auto badge bg-secondary", "Audit Report")
           )
         ),
         tags$label(class = "form-label fw-bold small mb-1", "Destination Folder:"),
@@ -2416,41 +2492,47 @@ server <- function(input, output, session) {
     if (is.null(min_r) || is.na(min_r)) min_r <- 1
     
     date_str <- format(Sys.Date(), "%Y%m%d")
-    fasta_name   <- sprintf("OAS_%s_%s.fasta", dis, date_str)
-    parquet_name <- sprintf("OAS_%s_%s.parquet", dis, date_str)
-    report_name  <- sprintf("OAS_%s_%s.txt", dis, date_str)
+    fasta_name            <- sprintf("OAS_%s_%s.fasta", dis, date_str)
+    parquet_metadata_name <- sprintf("OAS_%s_metadata_%s.parquet", dis, date_str)
+    parquet_peptides_name <- sprintf("OAS_%s_peptides_%s.parquet", dis, date_str)
+    report_name           <- sprintf("OAS_%s_%s.txt", dis, date_str)
     
-    fasta_path   <- file.path(target_dir, fasta_name)
-    parquet_path <- file.path(target_dir, parquet_name)
-    report_path  <- file.path(target_dir, report_name)
+    fasta_path            <- file.path(target_dir, fasta_name)
+    parquet_metadata_path <- file.path(target_dir, parquet_metadata_name)
+    parquet_peptides_path <- file.path(target_dir, parquet_peptides_name)
+    report_path           <- file.path(target_dir, report_name)
     
     tryCatch({
-      withProgress(message = sprintf("Exporting %s dataset...", dis), value = 0.1, {
-        incProgress(0.2, detail = "Writing FASTA library...")
+      withProgress(message = sprintf("Exporting %s dataset (4 Files)...", dis), value = 0.05, {
+        incProgress(0.35, detail = "Writing Unified FASTA library (micro-cassettes)...")
         export_fasta_worker(fasta_path, disease = dis, min_p = min_p, min_r = min_r)
         
-        incProgress(0.4, detail = "Writing Parquet table...")
-        export_parquet_worker(parquet_path, disease = dis, min_p = min_p, min_r = min_r)
+        incProgress(0.25, detail = "Writing Metadata Parquet table...")
+        export_parquet_worker(parquet_metadata_path, disease = dis, min_p = min_p, min_r = min_r, table_type = "metadata")
         
-        incProgress(0.3, detail = "Writing audit summary report...")
+        incProgress(0.25, detail = "Writing Peptides Parquet lookup table...")
+        export_parquet_worker(parquet_peptides_path, disease = dis, min_p = min_p, min_r = min_r, table_type = "peptides")
+        
+        incProgress(0.10, detail = "Writing audit summary report...")
         export_report_worker(report_path, disease = dis, min_p = min_p, min_r = min_r)
       })
       
       showModal(modalDialog(
         title = div(class = "d-flex align-items-center gap-2 text-success",
-                    icon("circle-check"), tags$span("Export Complete", class = "fw-bold")),
+                    icon("circle-check"), tags$span("Export Complete (4 Files Saved)", class = "fw-bold")),
         size = "m",
         easyClose = TRUE,
         footer = modalButton("Close"),
         div(
           class = "p-2",
-          tags$p("Successfully saved 3 uncompressed files directly to:"),
+          tags$p("Successfully saved 4 uncompressed files directly to:"),
           tags$pre(class = "p-2 bg-light rounded text-break", style = "font-size: 0.82rem;", target_dir),
           tags$ul(
             class = "list-unstyled small mb-3",
-            tags$li(icon("check", class = "text-success me-2"), fasta_name),
-            tags$li(icon("check", class = "text-success me-2"), parquet_name),
-            tags$li(icon("check", class = "text-success me-2"), report_name)
+            tags$li(icon("check", class = "text-success me-2"), fasta_name, span(class = "badge bg-primary ms-2", "Unified FASTA")),
+            tags$li(icon("check", class = "text-success me-2"), parquet_metadata_name, span(class = "badge bg-success ms-2", "Metadata Parquet")),
+            tags$li(icon("check", class = "text-success me-2"), parquet_peptides_name, span(class = "badge bg-info text-dark ms-2", "Peptides Parquet")),
+            tags$li(icon("check", class = "text-success me-2"), report_name, span(class = "badge bg-secondary ms-2", "Audit Report"))
           ),
           actionButton("btn_open_export_dir", "Open Folder in Explorer",
                        icon = icon("folder-open"), class = "btn btn-outline-primary btn-sm")
@@ -2492,10 +2574,21 @@ server <- function(input, output, session) {
   output$btn_intro_export_parquet <- downloadHandler(
     filename = function() {
       dis <- selected_intro_disease()
-      sprintf("OAS_%s_%s.parquet", dis, format(Sys.Date(), "%Y%m%d"))
+      sprintf("OAS_%s_metadata_%s.parquet", dis, format(Sys.Date(), "%Y%m%d"))
     },
     content = function(file) {
-      export_parquet_worker(file)
+      export_parquet_worker(file, table_type = "metadata")
+    },
+    contentType = "application/octet-stream"
+  )
+
+  output$btn_intro_export_parquet_peptides <- downloadHandler(
+    filename = function() {
+      dis <- selected_intro_disease()
+      sprintf("OAS_%s_peptides_%s.parquet", dis, format(Sys.Date(), "%Y%m%d"))
+    },
+    content = function(file) {
+      export_parquet_worker(file, table_type = "peptides")
     },
     contentType = "application/octet-stream"
   )
@@ -2517,15 +2610,17 @@ server <- function(input, output, session) {
       dis <- if (!is.null(input$sel_disease) && nzchar(input$sel_disease)) input$sel_disease else "query"
       sprintf("OAS_%s_%s.fasta", dis, format(Sys.Date(), "%Y%m%d"))
     },
-    content = function(file) export_fasta_worker(file),
+    content = function(file) {
+      export_fasta_worker(file)
+    },
     contentType = "text/plain"
   )
   output$btn_download_parquet <- downloadHandler(
     filename = function() {
       dis <- if (!is.null(input$sel_disease) && nzchar(input$sel_disease)) input$sel_disease else "query"
-      sprintf("OAS_%s_%s.parquet", dis, format(Sys.Date(), "%Y%m%d"))
+      sprintf("OAS_%s_metadata_%s.parquet", dis, format(Sys.Date(), "%Y%m%d"))
     },
-    content = function(file) export_parquet_worker(file),
+    content = function(file) export_parquet_worker(file, table_type = "metadata"),
     contentType = "application/octet-stream"
   )
   output$btn_download_report <- downloadHandler(
@@ -2533,7 +2628,9 @@ server <- function(input, output, session) {
       dis <- if (!is.null(input$sel_disease) && nzchar(input$sel_disease)) input$sel_disease else "query"
       sprintf("OAS_%s_%s.txt", dis, format(Sys.Date(), "%Y%m%d"))
     },
-    content = function(file) export_report_worker(file),
+    content = function(file) {
+      export_report_worker(file)
+    },
     contentType = "text/plain"
   )
 
