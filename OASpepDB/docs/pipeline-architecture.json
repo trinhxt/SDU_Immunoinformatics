@@ -21,8 +21,8 @@
       {
         "id": "ms-export",
         "label": "Empirical FDR & MS Search",
-        "focus": ["step05", "entrapment", "dbquery", "ms_engine"],
-        "note": "Examine target-decoy Camelid VHH entrapment controls and MS-ready exports."
+        "focus": ["step05", "camelid", "dbquery", "ms_engine"],
+        "note": "Examine target-decoy Camelid VHH controls and MS-ready exports."
       }
     ]
   },
@@ -34,14 +34,14 @@
 
     { "id": "step01", "type": "backend", "label": "01_download_OAS", "sublabel": "Step 01: Ingestion", "pos": [260, 165], "size": [150, 60], "tag": "Multi-threaded" },
     { "id": "ref_fetcher", "type": "backend", "label": "download_ref", "sublabel": "Streaming Fetcher", "pos": [260, 360], "size": [150, 60], "tag": "REST & FTP" },
-    { "id": "step05", "type": "backend", "label": "05_fetch_ncbi", "sublabel": "Step 05: Entrapment", "pos": [260, 490], "size": [150, 60], "tag": "Isobaric I->L" },
+    { "id": "step05", "type": "backend", "label": "05_fetch_ncbi", "sublabel": "Step 05: Camelid VHH", "pos": [260, 490], "size": [150, 60], "tag": "Isobaric I->L" },
 
     { "id": "step02", "type": "backend", "label": "02_build_healthy", "sublabel": "Step 02: Indexer", "pos": [480, 165], "size": [150, 60], "tag": "PyArrow SIMD" },
     { "id": "step03", "type": "backend", "label": "03_insilico_digest", "sublabel": "Step 03: Digestion", "pos": [480, 360], "size": [150, 60], "tag": "Trypsin [KR](?!P)" },
 
     { "id": "healthy_cache", "type": "database", "label": "Healthy Cache", "sublabel": "healthy_cdr3.parquet", "pos": [700, 165], "size": [150, 60], "tag": ">294M Unique CDR3" },
     { "id": "proteome_ref", "type": "database", "label": "Negative Reference", "sublabel": "negative_ref.parquet", "pos": [700, 360], "size": [150, 60], "tag": "2.88M Human Peps" },
-    { "id": "entrapment", "type": "database", "label": "Entrapment Library", "sublabel": "entrapment.fasta", "pos": [700, 490], "size": [150, 60], "tag": "Camelid VHH" },
+    { "id": "camelid", "type": "database", "label": "Camelid VHH Library", "sublabel": "camelid_cassettes.fasta", "pos": [700, 490], "size": [150, 60], "tag": "Camelid VHH" },
 
     { "id": "step04", "type": "backend", "label": "04_build_disease_db", "sublabel": "Step 04: DB Engine", "pos": [920, 260], "size": [160, 64], "tag": "Micro-Cassette Engine" },
 
@@ -57,7 +57,7 @@
 
     { "id": "step01-to-step02", "from": "step01", "to": "step02" },
     { "id": "fetcher-to-step03", "from": "ref_fetcher", "to": "step03" },
-    { "id": "step05-to-entrapment", "from": "step05", "to": "entrapment" },
+    { "id": "step05-to-camelid", "from": "step05", "to": "camelid" },
 
     { "id": "step02-to-cache", "from": "step02", "to": "healthy_cache" },
     { "id": "step03-to-ref", "from": "step03", "to": "proteome_ref" },
@@ -68,7 +68,7 @@
 
     { "id": "step04-to-db", "from": "step04", "to": "cdr3_db", "variant": "emphasis" },
     { "id": "db-to-dbquery", "from": "cdr3_db", "to": "dbquery" },
-    { "id": "entrapment-to-dbquery", "from": "entrapment", "to": "dbquery" },
+    { "id": "camelid-to-dbquery", "from": "camelid", "to": "dbquery" },
     { "id": "dbquery-to-ms", "from": "dbquery", "to": "ms_engine", "variant": "emphasis" }
   ],
   "cards": [
@@ -96,7 +96,7 @@
       "items": [
         "Step 05 extracts published Camelid VHH sequences with isobaric I -> L conversion for target-decoy benchmarking",
         "DBquery.R provides sub-second DuckDB OLAP queries, dynamic Alluvial flows, and exact reverse lookup",
-        "Generates calibrated FASTA libraries with appended common contaminants (cRAP) and entrapment controls"
+        "Generates calibrated FASTA libraries with appended common contaminants (cRAP) and Camelid VHH controls"
       ]
     }
   ]

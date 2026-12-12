@@ -65,19 +65,18 @@ n_cassettes <- as.integer(dbGetQuery(con, sprintf(
   path_pattern, where_clause
 ))$n[1])
 
-entrap_path <- file.path(data_dir, "entrapment_cassettes_orthogonal.fasta")
-if (!file.exists(entrap_path)) entrap_path <- file.path(data_dir, "entrapment_cassettes.fasta")
+camelid_path <- file.path(data_dir, "camelid_cassettes.fasta")
 actual_n <- 0L
-if (file.exists(entrap_path)) {
-  target_entrap <- max(100L, as.integer(floor((n_cassettes * 0.01) / 100 + 0.5) * 100))
-  entrap_lines <- readLines(entrap_path, encoding = "UTF-8", warn = FALSE)
-  hdr_idx <- grep("^>", entrap_lines)
-  actual_n <- min(target_entrap, length(hdr_idx))
-  end_l <- if (actual_n < length(hdr_idx)) (hdr_idx[actual_n + 1] - 1) else length(entrap_lines)
-  tmp_e <- tempfile(fileext = ".fasta")
-  writeLines(entrap_lines[1:end_l], con = tmp_e, useBytes = TRUE)
-  file.append(fasta_file, tmp_e)
-  unlink(tmp_e)
+if (file.exists(camelid_path)) {
+  target_camelid <- max(100L, as.integer(floor((n_cassettes * 0.01) / 100 + 0.5) * 100))
+  camelid_lines <- readLines(camelid_path, encoding = "UTF-8", warn = FALSE)
+  hdr_idx <- grep("^>", camelid_lines)
+  actual_n <- min(target_camelid, length(hdr_idx))
+  end_l <- if (actual_n < length(hdr_idx)) (hdr_idx[actual_n + 1] - 1) else length(camelid_lines)
+  tmp_c <- tempfile(fileext = ".fasta")
+  writeLines(camelid_lines[1:end_l], con = tmp_c, useBytes = TRUE)
+  file.append(fasta_file, tmp_c)
+  unlink(tmp_c)
 }
 
 cat(sprintf("[2/4] Exporting Metadata Parquet -> %s\n", metadata_file))
@@ -130,7 +129,7 @@ writeLines(c(
   "================================================================================",
   sprintf("Generated On:           %s", format(Sys.time(), "%Y-%m-%d %H:%M:%S")),
   sprintf("Disease Target:         %s (N_Patients >= %d, Redundancy >= %d)", disease, min_p, min_r),
-  sprintf("Unified Micro-Cassettes:%s (+ %d Camelid Entrapment PE=4 + Swiss-Prot/cRAP PE=1)", format(n_cassettes, big.mark = ","), actual_n),
+  sprintf("Unified Micro-Cassettes:%s (+ %d Camelid VHH PE=4 + Swiss-Prot/cRAP PE=1)", format(n_cassettes, big.mark = ","), actual_n),
   sprintf("Indexed CDR3 Peptides:  %s", format(n_peps, big.mark = ",")),
   sprintf("1. Unified FASTA:       %s", basename(fasta_file)),
   sprintf("2. Metadata Parquet:    %s", basename(metadata_file)),

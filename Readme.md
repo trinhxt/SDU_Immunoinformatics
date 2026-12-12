@@ -23,7 +23,7 @@ Rscript OASpepDB/scripts/verify_reproducibility.R
 [2/5] Loading DBquery.R environment... OK: DBquery.R parsed and loaded successfully.
 [3/5] Verifying database availability... Connected to database with 3 cohorts (CLL, COVID-19, HIV).
 [4/5] Verifying DuckDB queries on database... OK: Query returned 5 partition rows.
-[5/5] Verifying reference FASTA assets... OK: cRAP and Entrapment reference files resolved.
+[5/5] Verifying reference FASTA assets... OK: cRAP and Camelid VHH reference files resolved.
 SUCCESS: OASpepDB is 100% reproducible and ready to run!
 ```
 
@@ -46,7 +46,7 @@ Launch the web application using the 1-click launcher for your OS (`.bat`, `.sh`
 
 **Step 3: Explore and Export Data for LC-MS/MS Searching**  
 * **Cohort Stratification Dashboard**: Filter by disease, isotype (IgG, IgA, IgM, IgE, Light), tissue source (PBMC, Tonsil, Spleen), and minimum patient sharing ($N \ge 1, 2, 3, 5$) to isolate high-confidence public antibody clonotypes.
-* **Calibrated Proteomics Export**: Click **"Download FASTA"** to generate `OAS_<Disease>_<Date>.fasta` ready for search engines (FragPipe, MaxQuant, Comet, Mascot). The exported file automatically integrates minimal-flank micro-cassettes, common laboratory contaminants ([cRAP](https://www.thegpm.org/crap/)), and auto-scaled ~1% non-human Camelid VHH entrapment controls ($I \rightarrow L$ converted) for empirical false discovery rate (FDR) validation.
+* **Calibrated Proteomics Export**: Click **"Download FASTA"** to generate `OAS_<Disease>_<Date>.fasta` ready for search engines (FragPipe, MaxQuant, Comet, Mascot). The exported file automatically integrates minimal-flank micro-cassettes, common laboratory contaminants ([cRAP](https://www.thegpm.org/crap/)), and auto-scaled ~1% non-human Camelid VHH controls ($I \rightarrow L$ converted) for empirical false discovery rate (FDR) validation.
 * **Reverse Peptide Lookup**: Paste experimental tryptic peptides identified by mass spectrometry to instantly reveal their matching clonotypes, disease specificity, isotype, and patient recurrence.
 
 #### 3. How OASpepDB Was Built & Full Reproduction
@@ -91,8 +91,8 @@ python OASpepDB/scripts/04_build_disease_db.py \
     --negative-ref OASpepDB/data/negative_human_reference_peptides.parquet \
     --out-dir CDR3_db --workers 8
 
-# Step 05: Harvest Camelid VHH Entrapment Controls
-python OASpepDB/scripts/05_fetch_ncbi_entrapment.py --target-count 2000
+# Step 05: Harvest Camelid VHH Controls
+python OASpepDB/scripts/05_fetch_ncbi_camelid.py --target-count 2000
 ```
 
 #### 4. Data Availability & License

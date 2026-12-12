@@ -31,7 +31,7 @@ jobs:
           python -m py_compile OASpepDB/scripts/01_download_OAS.py
           python -m py_compile OASpepDB/scripts/02_build_healthy_cdr3_cache.py
           python -m py_compile OASpepDB/scripts/04_build_disease_db.py
-          python -m py_compile OASpepDB/scripts/05_fetch_ncbi_entrapment.py
+          python -m py_compile OASpepDB/scripts/05_fetch_ncbi_camelid.py
           python -m py_compile OASpepDB/scripts/download_reference_proteomes.py
 
       - name: Validate CLI Argument Parsing
@@ -39,7 +39,7 @@ jobs:
           python OASpepDB/scripts/01_download_OAS.py --help
           python OASpepDB/scripts/02_build_healthy_cdr3_cache.py --help
           python OASpepDB/scripts/04_build_disease_db.py --help
-          python OASpepDB/scripts/05_fetch_ncbi_entrapment.py --help
+          python OASpepDB/scripts/05_fetch_ncbi_camelid.py --help
           python OASpepDB/scripts/download_reference_proteomes.py --help
 
   r-syntax-validation:

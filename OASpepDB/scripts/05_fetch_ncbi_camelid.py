@@ -2,14 +2,14 @@
 # -*- coding: utf-8 -*-
 """
 ================================================================================
-OASpepDB: Step 05 - NCBI Entrez Camelid VHH Entrapment Library Generator (v3.1)
-(05_fetch_ncbi_entrapment.py)
+OASpepDB: Step 05 - NCBI Entrez Camelid VHH Control Library Generator (v3.2)
+(05_fetch_ncbi_camelid.py)
 ================================================================================
 Scientific Rationale:
   In bottom-up LC-MS/MS immunoproteomics, evaluating false discovery rates (FDR)
   using standard reversed decoy databases can underestimate error rates when
   searching hypervariable antibody repertoires. OASpepDB supports an empirical
-  target-decoy entrapment benchmark strategy using authentic Camelid VHH
+  target-decoy negative-control benchmark strategy using authentic Camelid VHH
   (single-domain heavy-chain antibody) sequences:
     1. Camelid VHH repertoires possess antibody-like amino acid composition and
        hypervariable CDR3 loops, mirroring human antibody mass spectra properties.
@@ -35,8 +35,8 @@ Scientific Rationale:
        synthetic constructs, or expression vectors deposited under Camelidae.
 
 Usage:
-  python scripts/05_fetch_ncbi_entrapment.py --all
-  python scripts/05_fetch_ncbi_entrapment.py --target-count 2000 --cdr3-db D:/OAS/unpaired/CDR3_db
+  python scripts/05_fetch_ncbi_camelid.py --all
+  python scripts/05_fetch_ncbi_camelid.py --target-count 2000 --cdr3-db D:/OAS/unpaired/CDR3_db
 ================================================================================
 """
 
@@ -105,7 +105,7 @@ def extract_minimal_flank(seq: str, c_pos: int, max_window: int = 15) -> str:
         return seq[max(0, c_pos - 9) : c_pos + 1]
 
 
-def extract_cdr3_tryptic_peptides_entrapment(
+def extract_cdr3_tryptic_peptides_camelid(
     cassette: str, cdr3_start: int, cdr3_len: int, fw_blacklist: set[str], min_overlap: int = 5
 ) -> list[str]:
     """
@@ -194,12 +194,11 @@ def scan_cdr3_db_for_collisions(
     def check_file(fpath: Path) -> set[str]:
         colliding = set()
         try:
-            tbl = pq.read_table(fpath, columns=["tryptic_peptides"])
-            for val in tbl["tryptic_peptides"].to_pylist():
-                if not val:
+            tbl = pq.read_table(fpath, columns=["cdr3_cassette"])
+            for cas in tbl["cdr3_cassette"].to_pylist():
+                if not cas:
                     continue
-                for pep in val.split(";"):
-                    pep_iso = pep.replace("I", "L")
+                for pep_iso in digest_trypsin(cas.replace("I", "L"), max_missed=0):
                     if pep_iso in candidate_peptides:
                         colliding.add(pep_iso)
         except Exception:
@@ -219,7 +218,7 @@ def scan_cdr3_db_for_collisions(
 def main():
     script_dir = Path(__file__).resolve().parent
     data_dir_name = "data" if (script_dir.parent / "data").is_dir() else "Data"
-    default_out = (script_dir.parent / data_dir_name / "entrapment_cassettes_orthogonal.fasta").resolve()
+    default_out = (script_dir.parent / data_dir_name / "camelid_cassettes.fasta").resolve()
 
     candidate_healthy = Path(r"D:\OAS\unpaired\cache\healthy_cdr3_cache.parquet")
     default_healthy = (
@@ -229,7 +228,7 @@ def main():
     )
 
     parser = argparse.ArgumentParser(
-        description="OASpepDB: Fetch and format authentic Camelid VHH entrapment controls strictly orthogonal to human proteome and OAS."
+        description="OASpepDB: Fetch and format authentic Camelid VHH controls strictly orthogonal to human proteome and OAS."
     )
     parser.add_argument(
         "--target-count",
@@ -306,7 +305,7 @@ def main():
     healthy_cache_path = Path(args.healthy_cache) if args.healthy_cache else None
 
     print("=" * 80)
-    print("  OASpepDB: NCBI CAMELID VHH ORTHOGONAL ENTRAPMENT GENERATOR (v3.1)")
+    print("  OASpepDB: NCBI CAMELID VHH ORTHOGONAL CONTROL GENERATOR (v3.2)")
     print("=" * 80)
     print(f"Target Cassettes:  {target_count:,} ({'ALL Available' if (target_count <= 0 or args.all) else 'Capped'})")
     print(f"Output FASTA:      {out_path}")
@@ -488,7 +487,7 @@ def main():
                 cdr3_start_idx = len(flank)
 
                 # Harmonized Quality Gate: Must yield >= 1 bona fide CDR3-bearing tryptic peptide (>= min_overlap aa)
-                cdr3_tryptic_peps = extract_cdr3_tryptic_peptides_entrapment(
+                cdr3_tryptic_peps = extract_cdr3_tryptic_peptides_camelid(
                     cassette, cdr3_start_idx, cdr3_len, fw_blacklist, min_overlap=args.min_overlap
                 )
                 if not cdr3_tryptic_peps:
@@ -588,11 +587,11 @@ def main():
     print(f"\n[STEP 5/5] Writing FASTA records to {out_path}...")
     with open(out_path, "w", encoding="utf-8") as f:
         for entry in final_entries:
-            f.write(f">ENTRAPMENT|NCBI_{entry['acc']} Species={entry['organism']} Locus=VHH PE=4 SV=1\n")
+            f.write(f">CAMELID|NCBI_{entry['acc']} Species={entry['organism']} Locus=VHH PE=4 SV=1\n")
             f.write(f"{entry['cassette']}\n")
 
     print("\n" + "=" * 80)
-    print("  CAMELID VHH ENTRAPMENT LIBRARY GENERATED SUCCESSFULLY!")
+    print("  CAMELID VHH CONTROL LIBRARY GENERATED SUCCESSFULLY!")
     print("=" * 80)
     print(f"  Output File:        {out_path}")
     if extract_all:
@@ -606,8 +605,8 @@ def main():
     if healthy_cache_path and healthy_cache_path.is_file():
         print(f"  Healthy Orthogonal: Verified 0% overlap with 294M Healthy Human CDR3s")
     if cdr3_db_path and cdr3_db_path.is_dir():
-        print(f"  Disease Orthogonal: Verified 0% overlap with Human Disease CDR3_db (82.5M clonotypes)")
-    print(f"  Annotation Flag:    PE=4 SV=1 (Empirical FDR Entrapment Benchmark)")
+        print(f"  Disease Orthogonal: Verified 0% overlap with Human Disease CDR3_db (82.0M clonotypes)")
+    print(f"  Annotation Flag:    PE=4 SV=1 (Empirical FDR Camelid VHH Benchmark)")
     print("=" * 80)
 
 

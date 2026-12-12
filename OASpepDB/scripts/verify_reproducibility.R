@@ -40,10 +40,10 @@ DBI::dbDisconnect(con, shutdown = TRUE)
 
 cat("[5/5] Verifying reference FASTA assets...\n")
 crap_path <- app_env$CRAP_REF_PATH
-entrap_path <- app_env$ENTRAPMENT_REF_PATH
+camelid_path <- app_env$CAMELID_REF_PATH
 stopifnot(file.exists(crap_path))
-stopifnot(file.exists(entrap_path))
-cat("      OK: cRAP and Entrapment reference files resolved.\n")
+stopifnot(file.exists(camelid_path))
+cat("      OK: cRAP and Camelid VHH reference files resolved.\n")
 
 cat("\n======================================================\n")
 cat("SUCCESS: OASpepDB is 100% reproducible and ready to run!\n")

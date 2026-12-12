@@ -63,7 +63,7 @@ resolve_data_path <- function(filename, pattern = NULL) {
 
 CRAP_REF_PATH       <- resolve_data_path("cRAP.fasta")
 UNIPROT_REF_PATH    <- resolve_data_path("Uniprot_SP_canonical_2026_09_14.fasta", pattern = "^Uni[pP]rot_SP_canonical_[0-9].*\\.fasta$")
-ENTRAPMENT_REF_PATH <- resolve_data_path("entrapment_cassettes_orthogonal.fasta", pattern = "^entrapment_cassettes_orthogonal.*\\.fasta$")
+CAMELID_REF_PATH    <- resolve_data_path("camelid_cassettes.fasta", pattern = "^camelid_cassettes.*\\.fasta$")
 
 detect_default_db_root <- function() {
   candidates <- c(
@@ -2125,8 +2125,8 @@ server <- function(input, output, session) {
       if (file.exists(UNIPROT_REF_PATH)) {
         file.append(out_file, UNIPROT_REF_PATH)
       }
-      # 3. Append Camelid Entrapment Controls (PE=4, Auto-scaled to ~1% in round hundreds)
-      if (file.exists(ENTRAPMENT_REF_PATH)) {
+      # 3. Append Camelid VHH Controls (PE=4, Auto-scaled to ~1% in round hundreds)
+      if (file.exists(CAMELID_REF_PATH)) {
         count_sql <- sprintf("
           SELECT COUNT(*) AS n FROM (
             SELECT clonotype_id 
@@ -2139,24 +2139,24 @@ server <- function(input, output, session) {
           as.integer(dbGetQuery(con, count_sql)$n[1])
         }, error = function(e) 0L)
         
-        target_entrapment <- max(100L, as.integer(floor((n_cassettes * 0.01) / 100 + 0.5) * 100))
+        target_camelid <- max(100L, as.integer(floor((n_cassettes * 0.01) / 100 + 0.5) * 100))
         
-        entrap_lines <- readLines(ENTRAPMENT_REF_PATH, encoding = "UTF-8", warn = FALSE)
-        header_indices <- grep("^>", entrap_lines)
+        camelid_lines <- readLines(CAMELID_REF_PATH, encoding = "UTF-8", warn = FALSE)
+        header_indices <- grep("^>", camelid_lines)
         total_available <- length(header_indices)
-        actual_entrapment <- min(target_entrapment, total_available)
+        actual_camelid <- min(target_camelid, total_available)
         
-        if (actual_entrapment < total_available) {
-          end_line <- header_indices[actual_entrapment + 1] - 1
-          entrap_subset <- entrap_lines[1:end_line]
+        if (actual_camelid < total_available) {
+          end_line <- header_indices[actual_camelid + 1] - 1
+          camelid_subset <- camelid_lines[1:end_line]
         } else {
-          entrap_subset <- entrap_lines
+          camelid_subset <- camelid_lines
         }
         
-        tmp_entrap <- tempfile(fileext = ".fasta")
-        writeLines(entrap_subset, con = tmp_entrap, useBytes = TRUE)
-        file.append(out_file, tmp_entrap)
-        unlink(tmp_entrap)
+        tmp_camelid <- tempfile(fileext = ".fasta")
+        writeLines(camelid_subset, con = tmp_camelid, useBytes = TRUE)
+        file.append(out_file, tmp_camelid)
+        unlink(tmp_camelid)
       }
     }, error = function(e) {
       warning(paste("FASTA Export error:", e$message))
@@ -2305,7 +2305,7 @@ server <- function(input, output, session) {
       "     - Unified micro-cassette database for BOTH DDA and DIA workflows",
       "     - Preserves physiological FR3 Cys104 flank and full FR4 + constant-region tail",
       "     - Retains ubiquitous framework peptides to prevent orphan-spectrum misassignment",
-      "     - Augmented with cRAP (PE=1), UniProt Swiss-Prot (PE=1), and Orthogonal Entrapment (PE=4)",
+      "     - Augmented with cRAP (PE=1), UniProt Swiss-Prot (PE=1), and Orthogonal Camelid VHH (PE=4)",
       sprintf("  2. Metadata Parquet Table: OAS_%s_metadata_%s.parquet", disease, date_str),
       "     - Full clonotype metadata table (clonotype_id, cassette, CDR3, V/D/J calls, patient counts)",
       sprintf("  3. Peptides Parquet Table: OAS_%s_peptides_%s.parquet", disease, date_str),
@@ -2315,10 +2315,10 @@ server <- function(input, output, session) {
       "--------------------------------------------------------------------------------",
       "METHODOLOGICAL SAFEGUARDS & FALSE DISCOVERY CONTROLS:",
       "  - Isobaric Standard:      100% Isobaric Normalization (I -> L converted)",
-      "  - Group-Specific FDR:     PE=1 (Human Swiss-Prot & cRAP) vs PE=4 (OAS Cassettes & Entrapment)",
-      "  - Entrapment Control:     Authentic Camelid VHH (Vicugna pacos, Camelus dromedarius)",
-      "  - Entrapment Orthogonality: 0.00% collision against Human Proteome, Healthy OAS & Disease OAS",
-      "  - Entrapment Ratio:       Auto-scaled to ~1% of target cassette count for search space symmetry",
+      "  - Group-Specific FDR:     PE=1 (Human Swiss-Prot & cRAP) vs PE=4 (OAS Cassettes & Camelid VHH)",
+      "  - Camelid VHH Control:    Authentic Camelid VHH (Vicugna pacos, Camelus dromedarius)",
+      "  - Camelid Orthogonality:  0.00% collision against Human Proteome, Healthy OAS & Disease OAS",
+      "  - Camelid Control Ratio:  Auto-scaled to ~1% of target cassette count for search space symmetry",
       "  - Background Proteomes:   UniProt Swiss-Prot Canonical Human Reference (PE-annotated) & cRAP",
       "================================================================================"
     )
@@ -2383,7 +2383,7 @@ server <- function(input, output, session) {
           tags$div(class = "fw-bold small text-primary mb-1", icon("layer-group", class = "me-1"), "Unified DDA & DIA Proteomics Package:"),
           tags$div(
             class = "text-muted small", style = "font-size: 0.78rem;",
-            "Exports a single unified micro-cassette FASTA library (PE=4 OAS targets + PE=1 Swiss-Prot/cRAP + PE=4 Camelid entrapment) compatible with Group-Specific FDR across both DDA and DIA (FragPipe / MSFragger-DIA / DIA-NN), paired with clonotype metadata and CDR3 peptide lookup tables."
+            "Exports a single unified micro-cassette FASTA library (PE=4 OAS targets + PE=1 Swiss-Prot/cRAP + PE=4 Camelid VHH controls) compatible with Group-Specific FDR across both DDA and DIA (FragPipe / MSFragger-DIA / DIA-NN), paired with clonotype metadata and CDR3 peptide lookup tables."
           )
         ),
         tags$p(class = "text-muted small mb-2 fw-semibold", "The following 4 files will be generated simultaneously into your selected folder:"),

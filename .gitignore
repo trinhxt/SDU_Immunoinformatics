@@ -26,8 +26,7 @@ Archived/
 !**/[Dd]ata/*.sh
 !**/[Dd]ata/*.bat
 !**/[Dd]ata/cRAP.fasta
-!**/[Dd]ata/entrapment_cassettes.fasta
-!**/[Dd]ata/entrapment_cassettes_orthogonal.fasta
+!**/[Dd]ata/camelid_cassettes.fasta
 !**/[Dd]ata/OAS_metadata.csv
 
 # Proteomics, genomics, and database large files
@@ -39,8 +38,7 @@ Archived/
 *.faa.gz
 *.fasta
 !**/[Dd]ata/cRAP.fasta
-!**/[Dd]ata/entrapment_cassettes.fasta
-!**/[Dd]ata/entrapment_cassettes_orthogonal.fasta
+!**/[Dd]ata/camelid_cassettes.fasta
 *.fasta.gz
 *.csv.gz
 *.tsv.gz
