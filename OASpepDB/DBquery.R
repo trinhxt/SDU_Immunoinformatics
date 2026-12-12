@@ -2089,9 +2089,9 @@ server <- function(input, output, session) {
     where_clause <- sprintf("Disease = '%s' AND N_Patients >= %d AND Redundancy >= %d", disease, min_p, min_r)
     
     # --------------------------------------------------------------------------
-    # Unified DDA & DIA FASTA: Tryptic-Boundary Micro-Cassettes (PE=4)
-    # Preserves natural FR3 flank & full FR4 + constant tail to retain ubiquitous
-    # framework peptides and prevent artificial N-terminal acetylation artifacts
+    # Unified DDA & DIA FASTA: Symmetric Tryptic-Boundary Micro-Cassettes (PE=4)
+    # Bounded at nearest flanking K/R sites around CDR3 to prevent artificial
+    # N-terminal acetylation artifacts while avoiding redundant framework inflation
     # --------------------------------------------------------------------------
     sql <- sprintf("
       COPY (
@@ -2274,8 +2274,8 @@ server <- function(input, output, session) {
       "EXPORTED FILES IN THIS PACKAGE (4 FILES):",
       sprintf("  1. Unified FASTA Library: OAS_%s_%s.fasta", disease, date_str),
       "     - Unified micro-cassette database for BOTH DDA and DIA workflows",
-      "     - Preserves physiological FR3 Cys104 flank and full FR4 + constant-region tail",
-      "     - Retains ubiquitous framework peptides to prevent orphan-spectrum misassignment",
+      "     - Symmetrically bounded at nearest flanking FR3 and FR4/constant tryptic sites",
+      "     - CDR3 peptides indexed strictly by >=5 AA IMGT CDR3 span (no framework blacklist)",
       "     - Augmented with cRAP (PE=1), UniProt Swiss-Prot (PE=1), and Orthogonal Camelid VHH (PE=4)",
       sprintf("  2. Metadata Parquet Table: OAS_%s_metadata_%s.parquet", disease, date_str),
       "     - Full clonotype metadata table (clonotype_id, cassette, CDR3, V/D/J calls, patient counts)",

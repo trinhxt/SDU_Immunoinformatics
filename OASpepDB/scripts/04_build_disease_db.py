@@ -109,19 +109,17 @@ def get_isotype_tail(isotype: str, chain: str, v_call: str = "", j_call: str = "
 
 def build_minimal_cassette(fr3: str, cdr3: str, fwr4: str, tail: str) -> tuple[str, int]:
     """
-    Constructs an optimized micro-cassette bounded at the physiological trypsin
-    cleavage sites flanking the CDR3 region:
+    Constructs an optimized micro-cassette symmetrically bounded at the nearest
+    physiological trypsin cleavage sites flanking the CDR3 region:
       - N-terminal boundary: Scans upstream from the FR3/CDR3 junction to identify
         the C-terminal-most basic residue (K or R, not followed by P) in FR3. The
         cassette preserves the minimal terminal segment of FR3 (e.g. SEDTAVYYC...,
-        ~9-11 aa) to retain the conserved C104 anchor and natural FR3-CDR3 junction
-        framework peptides (e.g., AEDTATYYCAR).
-      - C-terminal boundary: Retains the full IMGT FR4 segment (fwr4) plus the
-        physiological constant-region extension tail (e.g. ASTK, ASPTSPK, GQPK),
-        which naturally terminates at the first CH1/CL tryptic cleavage site.
-        Ubiquitous framework and J-C junction peptides (e.g. WGQGTLVTVSSASTK,
-        GTLVTVSSASTK) are intentionally preserved in the search space to prevent
-        orphan framework MS/MS spectra from mis-assigning to CDR3 targets/decoys.
+        ~9-11 aa) to retain the conserved C104 anchor and enable detection of
+        semi-tryptic or missed-cleavage peptides spanning the V-D junction.
+      - C-terminal boundary: Scans downstream from the CDR3/FR4 junction into
+        FR4 + tail to identify the first tryptic cleavage site (K or R, not
+        followed by P). The cassette truncates immediately after this cleavage
+        site, symmetrically bounding the cassette at its flanking tryptic sites.
 
     Parameters:
       fr3: Full Framework 3 sequence from AIRR annotation (~25 aa)
@@ -146,8 +144,22 @@ def build_minimal_cassette(fr3: str, cdr3: str, fwr4: str, tail: str) -> tuple[s
         # Fallback: retain at most the last 9 residues of FR3
         minimal_fr3 = fr3[-9:] if len(fr3) >= 9 else fr3
 
-    # 2. C-terminal boundary: preserve full FR4 + physiological constant-region tail
-    min_cas = minimal_fr3 + cdr3 + fwr4 + tail
+    # 2. C-terminal boundary: find the first K/R cleavage in fwr4 + tail
+    fwr4_tail = fwr4 + tail
+    first_cleavage = -1
+    for idx in range(len(fwr4_tail)):
+        if fwr4_tail[idx] in ("K", "R"):
+            if idx + 1 < len(fwr4_tail) and fwr4_tail[idx + 1] == "P":
+                continue
+            first_cleavage = idx
+            break
+
+    if first_cleavage != -1:
+        minimal_fwr4_tail = fwr4_tail[: first_cleavage + 1]
+    else:
+        minimal_fwr4_tail = fwr4_tail
+
+    min_cas = minimal_fr3 + cdr3 + minimal_fwr4_tail
     cdr3_start = len(minimal_fr3)
     return min_cas, cdr3_start
 
